@@ -18,6 +18,7 @@ import {
   collection,
   query,
   orderBy,
+  where,
   onSnapshot,
   updateDoc,
   serverTimestamp
@@ -333,18 +334,21 @@ async function placeOrder(productId) {
   }
 }
 
+
 function listenOrders() {
   if (unsubscribeOrders) unsubscribeOrders();
 
   const ordersQuery = query(
     collection(db, "orders"),
+    where("customerId", "==", currentUser.uid),
     orderBy("createdAt", "desc")
   );
 
   unsubscribeOrders = onSnapshot(ordersQuery, snapshot => {
-    const mine = snapshot.docs
-      .map(item => ({ id: item.id, ...item.data() }))
-      .filter(order => order.customerId === currentUser.uid);
+    const mine = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
     $("orders").innerHTML = mine.length ? mine.map(order => `
       <div class="dd-card">
@@ -359,52 +363,53 @@ function listenOrders() {
 function listenAllOrders() {
   if (unsubscribeAllOrders) unsubscribeAllOrders();
 
-  unsubscribeAllOrders = onSnapshot(
-    query(collection(db, "orders"), orderBy("createdAt", "desc")),
-    snapshot => {
-      const all = snapshot.docs.map(item => ({
-        id: item.id,
-        ...item.data()
-      }));
-
-      $("all-orders").innerHTML = all.length ? all.map(order => `
-        <div class="dd-card">
-          <h3>${escapeHTML(order.productName || "Order")}</h3>
-          <p>${escapeHTML(order.customerEmail || "")}</p>
-          <p>Total: ₱${Number(order.total || 0).toFixed(2)}</p>
-          <p>Status: ${escapeHTML(order.status || "")}</p>
-          <select data-status="${order.id}">
-            ${[
-              "Order received",
-              "Preparing",
-              "Ready for pickup",
-              "Out for delivery",
-              "Delivered"
-            ].map(status => `
-              <option value="${status}" ${order.status === status ? "selected" : ""}>
-                ${status}
-              </option>
-            `).join("")}
-          </select>
-        </div>
-      `).join("") : "<p>No customer orders yet.</p>";
-
-      $("all-orders").querySelectorAll("[data-status]").forEach(select => {
-        select.addEventListener("change", async () => {
-          try {
-            await updateDoc(doc(db, "orders", select.dataset.status), {
-              status: select.value,
-              updatedAt: serverTimestamp()
-            });
-            message("Order status updated!");
-          } catch (error) {
-            message("Status update failed: " + error.message);
-          }
-        });
-      });
-    },
-    error => message("Admin orders: " + error.message)
+  const ordersQuery = query(
+    collection(db, "orders"),
+    orderBy("createdAt", "desc")
   );
+
+  unsubscribeAllOrders = onSnapshot(ordersQuery, snapshot => {
+    const all = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    $("all-orders").innerHTML = all.length ? all.map(order => `
+      <div class="dd-card">
+        <h3>${escapeHTML(order.productName || "Order")}</h3>
+        <p>${escapeHTML(order.customerEmail || "")}</p>
+        <p>Total: ₱${Number(order.total || 0).toFixed(2)}</p>
+        <p>Status: ${escapeHTML(order.status || "")}</p>
+        <select data-status="${order.id}">
+          ${[
+            "Order received",
+            "Preparing",
+            "Ready for pickup",
+            "Out for delivery",
+            "Delivered"
+          ].map(status => `
+            <option value="${status}" ${order.status === status ? "selected" : ""}>
+              ${status}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+    `).join("") : "<p>No customer orders yet.</p>";
+
+    $("all-orders").querySelectorAll("[data-status]").forEach(select => {
+      select.addEventListener("change", async () => {
+        try {
+          await updateDoc(doc(db, "orders", select.dataset.status), {
+            status: select.value,
+            updatedAt: serverTimestamp()
+          });
+          message("Order status updated!");
+        } catch (error) {
+          message("Status update failed: " + error.message);
+        }
+      });
+    });
+  }, error => message("Admin orders: " + error.message));
 }
 
 async function toggleProduct(id) {
