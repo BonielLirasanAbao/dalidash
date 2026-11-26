@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f97316">
+  <title>DaliDash | Order. Track. Delivered.</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff7ed;
+      color: #292524;
+    }
+    header {
+      background: #f97316;
+      color: white;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 5px 0 0; }
+    main {
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    .welcome {
+      background: white;
+      padding: 45px 20px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px #00000010;
+    }
+    .welcome h2 { font-size: 32px; }
+    .welcome p { color: #78716c; line-height: 1.6; }
+    .start-btn {
+      display: inline-block;
+      background: #f97316;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #78716c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🛵 DaliDash</h1>
+      <p>Order. Track. Delivered.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Welcome to DaliDash!</h2>
+      <p>Your favorite products, delivered right to your doorstep.</p>
+      <p>Easy ordering. Convenient tracking. Fast delivery.</p>
+      <a class="start-btn" href="#app">Get Started</a>
+    </section>
+    <section id="app"></section>
+  </main>
+
+  <footer>
+    © 2026 DaliDash. All rights reserved.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
